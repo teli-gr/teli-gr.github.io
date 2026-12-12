@@ -41,6 +41,7 @@ test("headline has a real source URL; cancel/Escape stay and preserve calculator
   await expect(page.locator("#co2")).toHaveValue("130");
   await headline(page).click({ modifiers: ["ControlOrMeta"] });
   await expect(confirm(page)).toBeVisible();
+  await expect(confirm(page).getByRole("button", { name: "Συνέχεια", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(confirm(page)).toBeHidden();
   await expect(headline(page)).toBeFocused();
@@ -63,6 +64,7 @@ test("news list has hover/focus feedback, closes for confirmation and restores f
   await expect(confirm(page)).toBeHidden();
   await expect(viewAll(page)).toBeFocused();
   await viewAll(page).click();
+  await expect(list(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(list(page)).toBeHidden();
   await expect(viewAll(page)).toBeFocused();

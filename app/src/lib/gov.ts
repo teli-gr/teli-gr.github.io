@@ -109,7 +109,7 @@ export function useGov(now: Date): GovState {
       } finally { clearTimeout(timeout); ctl = undefined; }
     };
     const visibility = () => { if (!document.hidden) void refresh(); };
-    const online = () => { lastAttempt = 0; void refresh(); };
+    const online = () => { lastAttempt = 0; setTimeout(() => { void refresh(); }, 0); };
     void refresh();
     const timer = setInterval(refresh, 15 * 60000);
     document.addEventListener("visibilitychange", visibility);

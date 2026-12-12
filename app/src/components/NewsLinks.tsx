@@ -55,7 +55,7 @@ export function NewsNavigationProvider({ children }: { children: React.ReactNode
       {children}
       <Dialog open={!!pending} onOpenChange={(open) => { if (!open) setPending(null); }}>
         <DialogContent closeLabel={t.news.close} className="max-w-sm gap-4 [&>button:last-child]:size-11"
-          onOpenAutoFocus={(event) => { event.preventDefault(); requestAnimationFrame(() => proceed.current?.focus()); }}
+          onOpenAutoFocus={() => requestAnimationFrame(() => proceed.current?.focus())}
           onCloseAutoFocus={(event) => { event.preventDefault(); returnFocus.current?.isConnected && returnFocus.current.focus(); }}>
           <DialogTitle className="break-words">{t.news.leaveTitle(pending ? new URL(pending.url).hostname.replace(/^www\./, "") : "")}</DialogTitle>
           <DialogDescription className="sr-only">{t.news.leaveBody}</DialogDescription>

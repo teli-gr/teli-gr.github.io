@@ -36,6 +36,8 @@ test("Blocked local storage does not prevent calculation", async ({ page }) => {
 test("Bad news keeps cached articles and recovers immediately on reconnect", async ({ page }) => {
   let broken = true;
   const recovered = structuredClone(news); recovered.notices[0].title = "Ενημέρωση για τα τέλη κυκλοφορίας μετά την επανασύνδεση";
+  recovered.sources = recovered.sources.map((source) => ({ ...source, status: "ok", checkedAt: source.attemptedAt, items: Math.max(1, source.items) }));
+  recovered.checkedAt = recovered.sources.find((source) => source.id === "aade").checkedAt;
   await page.route("**/news.json", (route) => route.fulfill({ json: broken ? { schema: "invalid" } : recovered }));
   await page.goto(SITE);
   await expect(page.locator("main > section [role=status]")).toBeVisible();

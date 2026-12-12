@@ -20,16 +20,19 @@ The project-site fix is `fa96ec2`. The latest automated AADE revision before thi
 - Added path validation and correct GitHub Pages URL calculation to both workflow copies.
 - Made the web manifest relative and corrected project-site notification defaults.
 - Updated browser tests to enter through `/teli.gr/` and corrected dialog autofocus so Escape works after reopening.
+- Hardened reconnect collection so an online event cannot be swallowed while a failed request is clearing.
+- Stabilised the browser harness at four local workers and made recovery fixtures independent of current source-health state.
 - Updated README and PROJECT-START for the `Aineia/teli.gr` project site.
 
 ## Verification
 
 - `npm run build:site`: passed calculator, translation, source-collection, backend-helper and production build checks.
-- `npm run test:browser`: 13/13 passed through `/teli.gr/`, including five 360 px language layouts.
+- `npm run test:browser`: 13/13 passed twice through `/teli.gr/`, including five 360 px language layouts.
 - Filled deploy artifact: canonical URLs, sitemap, robots, CSP, assets and `news.json` all use `https://aineia.github.io/teli.gr/`.
 - Live checks: `/`, `/en/`, `/news.json` and the main JS asset return HTTP 200.
 - Push run 48978876730 on `fa96ec2`: build, browser checks, Pages deploy and source health all passed.
 - Manual run 48979075224 deployed the retained news, but source health was red because `minfin.gov.gr/feed/` returned a non-RSS page. The next scheduled/manual check retries automatically.
+- A final push run follows this commit for the reconnect/dialog hardening.
 
 ## Next step
 

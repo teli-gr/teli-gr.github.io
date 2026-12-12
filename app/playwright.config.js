@@ -8,7 +8,7 @@ const localSite = `http://127.0.0.1:5051${basePath}`;
 export default defineConfig({
   testDir: "./test/browser",
   fullyParallel: true,
-  workers: process.env.CI ? 2 : undefined,
+  workers: process.env.CI ? 2 : 4,
   retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: localSite,
