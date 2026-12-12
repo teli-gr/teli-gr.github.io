@@ -5,6 +5,7 @@ import { DEFAULT_GOV } from "../lib/gov";
 import { athensToday, rollGov, withFine } from "../lib/tax";
 import { GUIDE_LINKS } from "./guideLinks";
 import { CREDIT } from "./credit";
+import { rebaseHtml } from "../lib/paths";
 
 const g = rollGov(DEFAULT_GOV, athensToday());
 const y = g.taxYear;
@@ -90,7 +91,7 @@ export const GUIDES: Guide[] = [
 
 const CSS = `:root{--fg:#0b1220;--muted:#5b6676;--brand:#0f6b3a;--brandbg:#e9f9ef;--line:#e3e7ee}*{box-sizing:border-box}body{margin:0;font-family:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:#f6f7f9;line-height:1.6;font-size:17px}main{max-width:44rem;margin:0 auto;padding:1.25rem 1rem 3rem}a{color:var(--brand)}header{border-bottom:1px solid var(--line);background:#fff}header div{max-width:44rem;margin:0 auto;padding:.75rem 1rem;display:flex;gap:1rem;align-items:center;justify-content:space-between}header a{font-weight:700;text-decoration:none;color:var(--fg)}h1{font-size:1.75rem;line-height:1.15;margin:1rem 0 .5rem}h2{font-size:1.2rem;margin:1.75rem 0 .5rem}.lead{font-size:1.1rem;color:var(--muted)}.cta{display:block;margin:1.5rem 0;padding:1rem 1.25rem;border-radius:14px;background:#3ee38a;color:#04140b;font-weight:700;text-decoration:none;text-align:center;font-size:1.05rem}table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}td{padding:.6rem .8rem;border-top:1px solid var(--line);vertical-align:top}tr:first-child td{border-top:0}td:first-child{font-weight:600;white-space:nowrap}ol,ul{padding-left:1.25rem}li{margin:.35rem 0}.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem 1.25rem}.small{font-size:.9rem;color:var(--muted)}nav.more a{display:inline-block;margin:.25rem .75rem .25rem 0;font-weight:600}footer.foot div{max-width:44rem;margin:0 auto;padding:1rem 1rem 2.5rem;display:grid;justify-items:center;text-align:center}.credit{display:inline-flex;align-items:center;gap:.35rem;min-height:2.5rem;font-size:.85rem;color:var(--muted);text-decoration:none}.heart{width:1rem;height:1rem;fill:#e5484d;transition:transform .3s}.credit:hover .heart{transform:scale(1.25)}.pv{display:inline-flex;align-items:center;min-height:2.5rem;font-size:.85rem;color:var(--muted)}.pv:hover{color:var(--brand)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.plate{display:inline-flex;margin-left:.25rem;height:1.75rem;border:2px solid var(--fg);border-radius:5px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform .2s,box-shadow .2s}.plate .eu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:1rem;background:#039;color:#fff;font-size:7px;font-weight:700}.plate .txt{display:flex;align-items:center;padding:0 .5rem;color:var(--fg);font-family:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}.credit:hover .plate{transform:translateY(-2px);box-shadow:0 4px 10px rgba(16,24,40,.12)}@media (prefers-reduced-motion:reduce){.plate,.heart{transition:none}.credit:hover .plate,.credit:hover .heart{transform:none}}`;
 
-export function guideHtml(gd: Guide, site: string) {
+export function guideHtml(gd: Guide, site: string, basePath = "/") {
   const url = `${site}/odigos/${gd.slug}/`;
   const body = gd.sections.map((s) => [
     `<h2>${esc(s.h)}</h2>`,
@@ -100,7 +101,7 @@ export function guideHtml(gd: Guide, site: string) {
     s.table ? `<table>${s.table.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table>` : "",
   ].join("")).join("\n");
   const ld = { "@context": "https://schema.org", "@type": "Article", headline: gd.title, description: gd.desc, inLanguage: "el", dateModified: "2026-11-05", mainEntityOfPage: url, publisher: { "@type": "Organization", name: `Τέλη Κυκλοφορίας ${y}` } };
-  return `<!doctype html>
+  return rebaseHtml(`<!doctype html>
 <html lang="el">
 <head>
 <meta charset="utf-8">
@@ -137,5 +138,5 @@ ${body}
 </div></footer>
 </body>
 </html>
-`;
+`, basePath);
 }

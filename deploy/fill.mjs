@@ -13,9 +13,12 @@ const stop = (msg) => { console.error(`\nsettings.json: ${msg}\n`); process.exit
 let s;
 try { s = JSON.parse(readFileSync(join(HERE, "settings.json"), "utf8")); } catch { stop("can't read it. Open it in Notepad and check the quotes and commas."); }
 const domain = String(s.domain || "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "").toLowerCase();
+const rawBase = String(s.basePath || "").trim().replace(/^\/+|\/+$/g, "");
+const basePath = rawBase ? `/${rawBase}/` : "/";
 const goat = String(s.goatcounter || "").trim();
 const email = String(s.contactEmail || "").trim();
 if (domain && !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) stop(`"${domain}" is not a domain. Write it like "teli.gr".`);
+if (basePath !== "/" && !/^\/[a-z0-9._/-]+\/$/i.test(basePath)) stop(`"${basePath}" is not a valid base path.`);
 if (goat && !/^[a-z0-9-]+$/.test(goat)) stop(`the GoatCounter code can only have small letters, numbers and dashes.`);
 if (email && !/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) stop(`"${email}" doesn't look like an email.`);
 

@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
+const SITE = "/teli.gr/";
 const src = readFileSync(new URL("../../src/content/aade-data.ts", import.meta.url), "utf8");
 const news = JSON.parse(src.slice(src.indexOf("= {") + 2, src.lastIndexOf("}") + 1));
 test.beforeEach(async ({ context }) => {
@@ -13,7 +14,7 @@ test.beforeEach(async ({ context }) => {
 test("Malformed stored vehicles recover without losing the remaining valid car", async ({ page }) => {
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem("teli.v3", JSON.stringify({ touched: true, active: "missing", months: "bad", vehicles: [null, { id: "car1", kind: "car", year: "2021", power: "ice", co2: "130", cc: "", name: 12 }] })));
-  await page.goto("/");
+  await page.goto(SITE);
   await expect(page.locator("#year")).toHaveValue("2021");
   await expect(page.locator("#answer")).toContainText("83,20");
   expect(errors).toEqual([]);
@@ -24,7 +25,7 @@ test("Blocked local storage does not prevent calculation", async ({ page }) => {
     Storage.prototype.getItem = () => { throw new DOMException("Storage disabled", "SecurityError"); };
     Storage.prototype.setItem = () => { throw new DOMException("Storage disabled", "SecurityError"); };
   });
-  await page.goto("/");
+  await page.goto(SITE);
   await page.getByRole("radio", { name: "Αυτοκίνητο", exact: true }).click();
   await page.locator("#year").fill("2021");
   await page.getByRole("radio", { name: "Βενζίνη, πετρέλαιο ή υγραέριο Τα περισσότερα οχήματα", exact: true }).click();
@@ -36,7 +37,7 @@ test("Bad news keeps cached articles and recovers immediately on reconnect", asy
   let broken = true;
   const recovered = structuredClone(news); recovered.notices[0].title = "Ενημέρωση για τα τέλη κυκλοφορίας μετά την επανασύνδεση";
   await page.route("**/news.json", (route) => route.fulfill({ json: broken ? { schema: "invalid" } : recovered }));
-  await page.goto("/");
+  await page.goto(SITE);
   await expect(page.locator("main > section [role=status]")).toBeVisible();
   await expect(page.locator("main > section").getByRole("link")).toContainText(news.notices[0].title);
   broken = false;
@@ -52,12 +53,12 @@ test("Rejecting analytics is honored for the tab when storage is blocked", async
     Storage.prototype.getItem = () => { throw new DOMException("Storage disabled", "SecurityError"); };
     Storage.prototype.setItem = () => { throw new DOMException("Storage disabled", "SecurityError"); };
   });
-  await page.route("http://127.0.0.1:5051/", async (route) => {
+  await page.route(`http://127.0.0.1:5051${SITE}`, async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(/(<meta name="goatcounter" content=")[^"]*(">)/, "$1eni$2");
     await route.fulfill({ response, body });
   });
-  await page.goto("/");
+  await page.goto(SITE);
   const banner = page.getByRole("region", { name: "Να μετράμε ανώνυμα την επίσκεψή σας;", exact: true });
   await expect(banner).toBeVisible();
   await banner.getByRole("button", { name: "Όχι", exact: true }).click();

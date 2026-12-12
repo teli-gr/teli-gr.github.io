@@ -2,10 +2,12 @@
    Works on the deployed site once VITE_FIREBASE_CONFIG + VITE_FIREBASE_VAPID_KEY are set (see SETUP.md).
    No vehicle details are sent: only the alert choices, the tax year and (if the person allows it) the amount. */
 
+import { appPath } from "./paths";
+
 const env = ((import.meta as unknown as { env?: Record<string, string> }).env ?? {}) as Record<string, string>;
 export const firebaseConfig: Record<string, string> | null = (() => { try { return env.VITE_FIREBASE_CONFIG ? JSON.parse(env.VITE_FIREBASE_CONFIG) : null; } catch { return null; } })();
 const vapidKey = env.VITE_FIREBASE_VAPID_KEY;
-const apiBase = env.VITE_API_BASE || "/api";
+const apiBase = env.VITE_API_BASE || appPath("/api");
 const FB = "https://www.gstatic.com/firebasejs/10.14.1";
 
 export type AlertPrefs = { deadline: boolean; surcharge: boolean; news: boolean; immobilise: boolean; showAmount: boolean };
@@ -35,7 +37,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 export async function enablePush(p: Payload): Promise<Subscription> {
   const perm = await Notification.requestPermission();
   if (perm !== "granted") throw new Error("denied");
-  const reg = await navigator.serviceWorker.register(`/firebase-messaging-sw.js?config=${encodeURIComponent(JSON.stringify(firebaseConfig))}`);
+  const reg = await navigator.serviceWorker.register(`${appPath("/firebase-messaging-sw.js")}?config=${encodeURIComponent(JSON.stringify(firebaseConfig))}`);
   const { initializeApp } = await import(/* @vite-ignore */ `${FB}/firebase-app.js`);
   const { getMessaging, getToken } = await import(/* @vite-ignore */ `${FB}/firebase-messaging.js`);
   const app = initializeApp(firebaseConfig!);

@@ -11,6 +11,7 @@ import { sq } from "../i18n/sq";
 import { FAQ_URLS } from "./faq";
 import { GUIDE_LINKS } from "./guideLinks";
 import { CREDIT } from "./credit";
+import { rebaseHtml, withBase } from "../lib/paths";
 
 export type SeoLang = "el" | "en" | "sq" | "zh" | "ru";
 const D = { el, en, sq, zh, ru };
@@ -25,7 +26,7 @@ const LANG_LIST = Object.keys(PAGES) as SeoLang[];
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const g = rollGov(DEFAULT_GOV, athensToday());
 
-export function seoHead(siteUrl: string, lang: SeoLang = "el") {
+export function seoHead(siteUrl: string, lang: SeoLang = "el", basePath = "/") {
   const t = D[lang]; const page = PAGES[lang];
   const date = new Intl.DateTimeFormat(page.locale, { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(`${g.deadline}T12:00:00+02:00`));
   const title = t.seo.title(g.taxYear);
@@ -50,15 +51,15 @@ export function seoHead(siteUrl: string, lang: SeoLang = "el") {
     url ? `<link rel="canonical" href="${esc(url)}">` : "",
     ...(siteUrl ? [...LANG_LIST.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(siteUrl + PAGES[l].path)}">`), `<link rel="alternate" hreflang="x-default" href="${esc(siteUrl)}/">`] : []),
     `<meta name="theme-color" content="#ffffff">`,
-    `<link rel="manifest" href="/manifest.webmanifest">`,
-    `<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">`,
-    `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
+    `<link rel="manifest" href="${withBase(basePath, "/manifest.webmanifest")}">`,
+    `<link rel="icon" type="image/png" sizes="192x192" href="${withBase(basePath, "/icon-192.png")}">`,
+    `<link rel="apple-touch-icon" href="${withBase(basePath, "/apple-touch-icon.png")}">`,
     `<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${esc(t.seo.shortName(g.taxYear))}">`,
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
   ].filter(Boolean).join("\n");
 }
 
-export function seoBody(lang: SeoLang = "el") {
+export function seoBody(lang: SeoLang = "el", basePath = "/") {
   const t = D[lang]; const loc = PAGES[lang].locale;
   const eur = (n: number) => new Intl.NumberFormat(loc, { style: "currency", currency: "EUR" }).format(n);
   const date = new Intl.DateTimeFormat(loc, { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(`${g.deadline}T12:00:00+02:00`));
@@ -66,7 +67,7 @@ export function seoBody(lang: SeoLang = "el") {
   let lo = 0;
   const ccRows = g.cc.y2010.map(([hi, e]) => { const r = `<tr><td>${lo}${hi === null ? "+" : `–${hi}`} cc</td><td>${eur(e)}</td></tr>`; lo = (hi ?? 0) + 1; return r; }).join("");
   const [dlStrong, dlRest] = t.seo.deadline(date, g.minFine);
-  return `<main style="max-width:44rem;margin:0 auto;padding:2rem 1rem;font-family:system-ui,sans-serif;line-height:1.5;color:#0b1220">
+  return rebaseHtml(`<main style="max-width:44rem;margin:0 auto;padding:2rem 1rem;font-family:system-ui,sans-serif;line-height:1.5;color:#0b1220">
 <h1>${esc(t.intro.h1(g.taxYear))}</h1>
 <p>${esc(t.seo.lead(g.taxYear))}</p>
 <p><strong>${esc(dlStrong)}</strong> ${esc(dlRest)}</p>
@@ -80,5 +81,5 @@ ${lang === "el" ? `<p>Οδηγοί: ${GUIDE_LINKS.map((gl) => `<a href="/odigos/
 <p>${LANG_LIST.map((l) => `<a href="${PAGES[l].path}" hreflang="${l}">${{ el: "Ελληνικά", en: "English", sq: "Shqip", zh: "中文", ru: "Русский" }[l]}</a>`).join(" · ")}</p>
 <p><small>${esc(t.seo.footer)}</small></p>
 <p><small>${esc(t.footer.madeBy).replace("{heart}", "♥").replace("{site}", `<a href="${CREDIT.url}">${CREDIT.label}</a>`)}</small></p>
-</main>`;
+</main>`, basePath);
 }

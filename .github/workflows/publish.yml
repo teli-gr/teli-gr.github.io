@@ -39,14 +39,26 @@ jobs:
           REPO="${GITHUB_REPOSITORY#*/}"
           REPO_LC="${REPO,,}"
           DOMAIN=$(node -p "require('./deploy/settings.json').domain || ''")
+          CONFIGURED_BASE=$(node -p "require('./deploy/settings.json').basePath || ''")
           if [ -n "$DOMAIN" ]; then
             URL="https://$DOMAIN"
+            BASE_PATH="/"
           elif [ "$REPO_LC" = "$OWNER.github.io" ]; then
             URL="https://$OWNER.github.io"
+            BASE_PATH="/"
           else
-            URL="https://$OWNER.github.io/$REPO"
+            BASE_PATH="/$REPO/"
+            NORMALIZED_BASE="/${CONFIGURED_BASE#/}"
+            NORMALIZED_BASE="${NORMALIZED_BASE%/}/"
+            if [ -n "$CONFIGURED_BASE" ] && [ "$NORMALIZED_BASE" != "$BASE_PATH" ]; then
+              echo "::error::deploy/settings.json basePath must be $BASE_PATH for repository $REPO."
+              exit 1
+            fi
+            URL="https://$OWNER.github.io$BASE_PATH"
+            URL="${URL%/}"
           fi
           echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "base_path=$BASE_PATH" >> "$GITHUB_OUTPUT"
 
       - name: Install build and collector dependencies
         working-directory: app
@@ -77,6 +89,8 @@ jobs:
 
       - name: Build the site
         working-directory: app
+        env:
+          VITE_BASE_PATH: ${{ steps.address.outputs.base_path }}
         run: |
           npm run build:site
 

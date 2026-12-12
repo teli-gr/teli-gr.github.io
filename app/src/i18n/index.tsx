@@ -1,16 +1,17 @@
 import * as React from "react";
 import type { Dict } from "./el";
 import { setFormatLocale } from "@/lib/format";
+import { appPath } from "@/lib/paths";
 
 export type Lang = "el" | "en" | "sq" | "zh" | "ru";
 export type LangInfo = { code: Lang; native: string; locale: string; path: string; og: string };
 /* Language names are shown in their own language (not flags: a flag is a country, not a language). */
 export const LANGS: LangInfo[] = [
-  { code: "el", native: "Ελληνικά", locale: "el-GR", path: "/", og: "el_GR" },
-  { code: "en", native: "English", locale: "en-GB", path: "/en/", og: "en_GB" },
-  { code: "sq", native: "Shqip", locale: "sq-AL", path: "/sq/", og: "sq_AL" },
-  { code: "zh", native: "中文", locale: "zh-CN", path: "/zh/", og: "zh_CN" },
-  { code: "ru", native: "Русский", locale: "ru-RU", path: "/ru/", og: "ru_RU" },
+  { code: "el", native: "Ελληνικά", locale: "el-GR", path: appPath("/"), og: "el_GR" },
+  { code: "en", native: "English", locale: "en-GB", path: appPath("/en/"), og: "en_GB" },
+  { code: "sq", native: "Shqip", locale: "sq-AL", path: appPath("/sq/"), og: "sq_AL" },
+  { code: "zh", native: "中文", locale: "zh-CN", path: appPath("/zh/"), og: "zh_CN" },
+  { code: "ru", native: "Русский", locale: "ru-RU", path: appPath("/ru/"), og: "ru_RU" },
 ];
 /* Each page downloads only its own language (smaller, faster). */
 const LOADERS: Record<Lang, () => Promise<Dict>> = {

@@ -26,6 +26,7 @@ Before uploading, Firebase runs `fill.mjs` by itself: it puts the right address 
 ## Optional: settings.json
 Open it with Notepad. Leave `""` for anything you don't have, then upload again.
 - `"domain"`: your domain when you have one, e.g. `"teli.gr"`. Empty = the free `.web.app` address.
+- `"basePath"`: `/teli.gr/` for the GitHub Pages project site. Use `/` for a custom domain or hosting at the address root.
 - `"goatcounter"`: your GoatCounter code (free visitor counter, no cookies, https://www.goatcounter.com), e.g. `"teli"`.
 - `"contactEmail"`: shown on the site for privacy questions and «Βρήκατε λάθος;». It's public.
 

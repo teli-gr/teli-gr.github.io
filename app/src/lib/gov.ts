@@ -2,6 +2,7 @@ import * as React from "react";
 import { athensToday, rollGov, type Gov } from "./tax.ts";
 import { AADE_DATA } from "../content/aade-data.ts";
 import { parseNews } from "./news-data.ts";
+import { appPath } from "./paths.ts";
 
 /* Built-in official data (amounts checked 4 Nov 2026). News and the check date come from content/aade-data.ts,
    which the scheduled AADE check updates. A hosted page with a live data URL can replace all of it at run time. */
@@ -93,7 +94,7 @@ export function useGov(now: Date): GovState {
       lastAttempt = Date.now(); ctl = new AbortController();
       const timeout = setTimeout(() => ctl?.abort(), 10000);
       try {
-        const r = await fetch("/news.json", { cache: "no-store", signal: ctl.signal });
+        const r = await fetch(appPath("/news.json"), { cache: "no-store", signal: ctl.signal });
         if (!r.ok) throw new Error("News unavailable");
         const text = await r.text();
         if (text.length > 150000) throw new Error("News snapshot too large");

@@ -2,12 +2,12 @@
 
 A free road-tax calculator for Greece, in Greek, English, Albanian, Chinese and Russian, plus five Greek guide pages.
 
-**Live:** https://teli-gr.github.io
+**Live:** https://aineia.github.io/teli.gr/
 
 ## Where everything lives
-- **Website:** GitHub Pages, organisation `teli-gr`, repository `teli-gr.github.io`. **GitHub holds the master copy.** This folder is a backup.
+- **Website:** GitHub Pages, repository `Aineia/teli.gr`, served as a project site at `https://aineia.github.io/teli.gr/`. **GitHub holds the master copy.** This folder is a backup. Keep the repository name `teli.gr`; do not rename it to `aineia.github.io`, because that would change every path.
 - **Visitor counter:** https://eni.goatcounter.com (code `eni`). Only visitors who tap «Ναι» on the card at the bottom are counted. Smart-alerts votes are counted for everyone who votes.
-- **Settings:** `deploy/settings.json` (domain, GoatCounter code, contact email). Change them on github.com: open the file, click the pencil, edit, then **Commit changes**.
+- **Settings:** `deploy/settings.json` (domain, project base path, GoatCounter code, contact email). Change them on github.com: open the file, click the pencil, edit, then **Commit changes**.
 - **Contact email on the site:** hi@eneapapa.com
 - **Automatic vehicle news:** GitHub Actions checks every six hours (00:17, 06:17, 12:17 and 18:17 UTC; starts may be delayed by GitHub).
   - Official sources: AADE; the Finance Ministry; the Transport Ministry; the Digital Governance Ministry.
@@ -56,11 +56,11 @@ A free road-tax calculator for Greece, in Greek, English, Albanian, Chinese and 
 4. In the **Actions** tab, wait for the green tick (about 2 minutes). Check the result in a private browser window.
 
 ## When you buy a domain
-1. In `deploy/settings.json`, write the domain without https or www, e.g. `"domain": "teli.gr"`, then commit.
+1. In `deploy/settings.json`, write the domain without https or www, e.g. `"domain": "teli.gr"`, set `"basePath": "/"`, then commit.
 2. GitHub → repository → **Settings → Pages → Custom domain** → `teli.gr` → **Save**.
 3. In your domain seller's DNS settings, add:
    - four **A** records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - one **CNAME** record for `www` → `teli-gr.github.io`
+   - one **CNAME** record for `www` → `aineia.github.io`
 4. Wait up to 24 hours, then tick **Enforce HTTPS** in Settings → Pages.
 5. Google Search Console → **Add property → Domain** → add the TXT record it gives you → **Verify** → add `sitemap.xml`.
 

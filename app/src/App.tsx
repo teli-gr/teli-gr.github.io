@@ -28,6 +28,7 @@ import { NewsHighlights } from "@/components/NewsHighlights";
 import { NewsLink } from "@/components/NewsLinks";
 import { blankVehicle, load, KEY, type Vehicle, type State } from "@/lib/saved-state";
 import { pushSupport } from "@/lib/alerts";
+import { appPath } from "@/lib/paths";
 import {
   CO2_NAMES, athensToday, calc, co2Band, co2Tax, daysLeft, deadlineMs, isCo2Period, periodFor, round2, stageFor, stagePct, withFine,
   type Gov, type Kind, type Power, type Result,
@@ -371,7 +372,7 @@ export default function App() {
       <footer className="mx-auto mt-10 grid max-w-3xl justify-items-center gap-5 pb-10 text-center" style={pad}>
         <nav aria-label={t.footer.guides} className="flex flex-wrap items-center justify-center gap-2">
           {!inClaude() && lang !== "el" && <span className="text-xs text-muted-foreground">{t.footer.guides}:</span>}
-          {!inClaude() && GUIDE_LINKS.map((g) => <a key={g.slug} href={`/odigos/${g.slug}/`} lang="el" className={chip}>{g.label}</a>)}
+          {!inClaude() && GUIDE_LINKS.map((g) => <a key={g.slug} href={appPath(`/odigos/${g.slug}/`)} lang="el" className={chip}>{g.label}</a>)}
           <button type="button" onClick={() => setPrivacyOpen(true)} className={chip}>{t.footer.privacy}</button>
           {contactEmail() && <a href={`mailto:${contactEmail()}?subject=${encodeURIComponent(t.meta.appName(gov.taxYear))}`} onClick={() => track("feedback_click")} className={chip}>{t.footer.feedback}</a>}
         </nav>

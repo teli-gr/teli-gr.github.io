@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
+const SITE = "/teli.gr/";
 const source = readFileSync(new URL("../../src/content/aade-data.ts", import.meta.url), "utf8");
 const snapshot = JSON.parse(source.slice(source.indexOf("= {") + 2, source.lastIndexOf("}") + 1));
 const sorted = [...snapshot.notices].sort((a, b) => b.date.localeCompare(a.date));
@@ -22,7 +23,7 @@ test.beforeEach(async ({ context }) => {
 });
 
 test("headline has a real source URL; cancel/Escape stay and preserve calculator answers", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto(SITE);
   await page.getByRole("radio", { name: "Αυτοκίνητο", exact: true }).click();
   await page.locator("#year").fill("2021");
   await page.getByRole("radio", { name: "Βενζίνη, πετρέλαιο ή υγραέριο Τα περισσότερα οχήματα", exact: true }).click();
@@ -46,7 +47,7 @@ test("headline has a real source URL; cancel/Escape stay and preserve calculator
 });
 
 test("news list has hover/focus feedback, closes for confirmation and restores focus on cancel", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(SITE);
   await viewAll(page).click();
   await expect(list(page).getByRole("link")).toHaveCount(sorted.length);
   const row = list(page).getByRole("link").first();
@@ -68,7 +69,7 @@ test("news list has hover/focus feedback, closes for confirmation and restores f
 });
 
 test("Continue opens the exact source with no opener; remembered choice persists and can be restored", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto(SITE);
   await headline(page).click();
   const opened = context.waitForEvent("page");
   await confirm(page).getByRole("button", { name: "Συνέχεια και να μη με ρωτάτε ξανά", exact: true }).click();
@@ -96,7 +97,7 @@ test("Continue opens the exact source with no opener; remembered choice persists
 });
 
 test("Continue without remembering asks again; middle-click also requires confirmation", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto(SITE);
   await headline(page).click({ button: "middle" });
   await expect(confirm(page)).toBeVisible();
   const opened = context.waitForEvent("page");
@@ -118,7 +119,7 @@ const languages = [
 for (const [url, viewLabel, listLabel, confirmationLabel] of languages) {
   test(`360px ${url}: readable header, bounded scrolling list and usable confirmation`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto(url);
+    await page.goto(url === "/" ? SITE : `${SITE}${url.slice(1)}`);
     const newsLink = page.locator("main > section").getByRole("link");
     expect((await newsLink.boundingBox()).width).toBeGreaterThan(250);
     await page.getByRole("button", { name: viewLabel, exact: true }).click();
