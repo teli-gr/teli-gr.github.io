@@ -37,12 +37,16 @@ jobs:
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           REPO="${GITHUB_REPOSITORY#*/}"
+          REPO_LC="${REPO,,}"
           DOMAIN=$(node -p "require('./deploy/settings.json').domain || ''")
-          if [ -z "$DOMAIN" ] && [ "${REPO,,}" != "$OWNER.github.io" ]; then
-            echo "::error::Rename this repository to $OWNER.github.io (Settings > General), or put your domain in deploy/settings.json. Otherwise the site's links break."
-            exit 1
+          if [ -n "$DOMAIN" ]; then
+            URL="https://$DOMAIN"
+          elif [ "$REPO_LC" = "$OWNER.github.io" ]; then
+            URL="https://$OWNER.github.io"
+          else
+            URL="https://$OWNER.github.io/$REPO"
           fi
-          echo "url=https://$OWNER.github.io" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: Install build and collector dependencies
         working-directory: app
